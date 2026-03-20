@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const path = require('path');
 
 const { bot } = require('./bot');
 
@@ -10,8 +11,17 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check
+// Root endpoint - serve HTML landing page to browsers, JSON to API clients
 app.get('/', (req, res) => {
+  const acceptsHtml = req.accepts('html');
+  const acceptsJson = req.accepts('json');
+  
+  // If client prefers HTML (browsers), serve the landing page with analytics
+  if (acceptsHtml && (!acceptsJson || req.accepts(['html', 'json']) === 'html')) {
+    return res.sendFile(path.join(__dirname, '../public/index.html'));
+  }
+  
+  // Otherwise return JSON status (for API clients, health checks, etc.)
   res.json({ status: 'ok', service: 'sixtys-hustle-bot', timestamp: new Date().toISOString() });
 });
 
