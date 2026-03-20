@@ -1,6 +1,7 @@
 'use strict';
 
 const express = require('express');
+const path = require('path');
 
 const { bot } = require('./bot');
 
@@ -10,8 +11,19 @@ const PORT = process.env.PORT || 3000;
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Health check
+// Serve @vercel/speed-insights module for client-side import
+app.use('/@vercel/speed-insights', express.static(path.join(__dirname, '../node_modules/@vercel/speed-insights')));
+
+// Serve public static files
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Root endpoint - serve HTML page with Speed Insights
 app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
+// API health check
+app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', service: 'sixtys-hustle-bot', timestamp: new Date().toISOString() });
 });
 
